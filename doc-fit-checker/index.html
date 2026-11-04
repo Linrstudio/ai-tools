@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Fit Checker — will your document fit in GPT, Claude or Gemini? | AI Tools</title>
+<meta name="description" content="Paste a document and check whether it fits in each model's context window with room for the reply, what one call costs, and how many chunks it splits into if it doesn't. Free, runs in your browser.">
+<link rel="canonical" href="https://ai-tools.qingyinhui.com/doc-fit-checker/">
+<link rel="stylesheet" href="/assets/site.css?v=2">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Document Fit Checker","description":"Check whether a document fits in each AI model's context window with room for the expected reply, what one call costs, and how many chunks it splits into.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0"}}
+</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="/">AI<span>Tools</span></a>
+  <nav class="main"><a href="/">Home</a><a href="/token-counter/">Token Counter</a><a href="/context-windows/">Context Windows</a><a href="/guides/">Guides</a></nav>
+</div></header>
+<main class="wrap">
+  <p class="kicker">Tool</p>
+  <h1>Document Fit Checker</h1>
+  <p class="lede">A document that fits in the window is only half the question — the reply has to fit too. Paste your document, say how long the reply should be, and see per model: does it fit, by how much, what one call costs, and how many chunks it splits into if it doesn't.</p>
+
+  <div class="calc-grid">
+    <form class="card" id="fit-form">
+      <h2>Your document</h2>
+      <div class="field"><label for="input-text">Paste text</label>
+        <textarea id="input-text" rows="12" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:1rem" placeholder="Paste an article, a report, a chapter…"></textarea></div>
+      <div class="row2">
+        <div class="field"><label for="extra-tokens">Other prompt tokens</label><input id="extra-tokens" type="number" step="1" min="0" value="0"><span class="hint">System prompt + instructions around the document. 0 if it's just the document.</span></div>
+        <div class="field"><label for="output-tokens">Expected output (tokens)</label><input id="output-tokens" type="number" step="1" min="0" value="1000"><span class="hint">Summary ≈ 20% of input, rewrite ≈ 100%. A reply also has a per-model cap (see below).</span></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <button type="button" class="btn ghost" data-sample="en">Sample: short article</button>
+        <button type="button" class="btn ghost" data-sample="zh">Sample: Chinese article</button>
+      </div>
+    </form>
+
+    <div class="card">
+      <h2>Does it fit?</h2>
+      <p id="fit-summary" class="note">Paste text to check.</p>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.95rem">
+        <thead><tr><th style="text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)">Model</th><th style="text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)">Total needed</th><th style="text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)">Window used</th><th style="text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)">Fits?</th><th style="text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)">Cost / call</th></tr></thead>
+        <tbody id="fit-rows"></tbody>
+      </table></div>
+      <p id="chunk-line" class="note"></p>
+      <p class="note">Token counts use this site's estimator (1.33 per English word, 0.6 per CJK character, 0.25 per other character) — the same numbers as the Token Counter. The fit rule here is input + expected output inside the window, which is an approximation: some models cap input separately, and Gemini shares one pool for input and output. For an exact answer, check the provider's own limits before a production call.</p>
+    </div>
+  </div>
+
+  <section class="prose">
+    <h2>What "fits" means here</h2>
+    <p>Two things have to fit, not one. The input side is your document plus everything else in the prompt — system prompt, instructions, examples. The output side is the reply you expect. A 900,000-token document in a 1,000,000-token window leaves 100,000 tokens for the reply: enough for a summary, not for a full rewrite. The table shows the total (input + expected output) against each window, so the "fits" column already accounts for both.</p>
+    <h2>When it doesn't fit</h2>
+    <p>Three moves, in order. First, shrink the input: cut boilerplate, drop appendices, or summarize the document in stages. Second, split it: the chunk line above tells you how many 300-token pieces the document becomes — the same chunk size the <a href="/text-chunker/">RAG Text Chunker</a> uses, so you can go straight from "doesn't fit" to a split that does. Third, pick a bigger window only if the first two fail: a bigger window is the most expensive way to fit a document, and the cost column shows exactly how much more it runs per call.</p>
+    <h2>The reply cap is separate</h2>
+    <p>Even when the window has room, a single reply has its own ceiling: 128,000 tokens on GPT and Claude, 65,536 by default on Gemini. If your expected output is above that cap, the row says so — the fix is to ask for a shorter reply or split the output across calls, not to find a bigger window.</p>
+    <p class="note">Next: paste the same document into the <a href="/token-counter/">Token Counter</a> for the exact token breakdown, or split it with the <a href="/text-chunker/">RAG Text Chunker</a>.</p>
+  </section>
+</main>
+<footer class="site"><div class="wrap">AI Tools — free utilities for working with AI. <a href="/">Home</a> · <a href="/token-counter/">Token Counter</a> · <a href="/context-windows/">Context Windows</a> · <a href="/guides/">Guides</a></div></footer>
+<script src="/assets/token-est.js?v=2"></script>
+<script src="/assets/doc-fit.js?v=1"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var SAMPLES = {
+  en: "Retrieval-augmented generation, or RAG, connects a language model to your own documents. Instead of answering only from training data, the model first retrieves the passages most relevant to the question and then grounds its answer in them. That grounding is what makes RAG answers checkable: every claim can be traced back to a chunk you indexed.\n\nThe pipeline has two phases. Indexing happens once, ahead of time: documents are loaded, split into chunks, embedded into vectors, and stored. Retrieval happens on every question: the question is embedded the same way, the nearest chunks are found, and they are placed into the prompt as context. The model then answers from that context rather than from memory.\n\nChunking is where most RAG quality is decided. Chunks that are too large mix several ideas into one vector, so retrieval becomes vague. Chunks that are too small lose the surrounding context that makes a passage meaningful. A common starting point is 300 to 500 tokens per chunk with 50 to 100 tokens of overlap, then measuring retrieval quality on real questions and adjusting from there.",
+  zh: "检索增强生成，也就是 RAG，是把语言模型接到你自己的文档上。模型不再只凭训练数据回答，而是先检索与问题最相关的段落，再基于这些段落作答。这样一来，每个结论都可以追溯到你索引过的原文，答案变得可以核查。\n\n整个流程分两个阶段。索引只做一次：加载文档、切分成块、转成向量、存入向量库。检索则每次提问都会发生：问题同样被转成向量，找到最近的几个块，放进提示词当作上下文，模型据此作答，而不是凭记忆作答。\n\n切分是决定 RAG 质量最关键的一步。块太大，一个向量里混进好几个意思，检索就变模糊；块太小，又丢掉了让段落有意义的上下文。常见的起点是每块 300 到 500 个 token，重叠 50 到 100 个 token，然后用真实问题测检索效果，再据此调整。"
+};
+function run() {
+  var text = $("input-text").value;
+  if (!text.trim()) {
+    $("fit-summary").textContent = "Paste text to check.";
+    $("fit-rows").innerHTML = "";
+    $("chunk-line").textContent = "";
+    return;
+  }
+  var docTokens = estimateTokens(text).tokens;
+  var extra = parseInt($("extra-tokens").value, 10) || 0;
+  var expected = parseInt($("output-tokens").value, 10) || 0;
+  var rows = DocFit.fitCheck(docTokens, extra, expected, MODELS.list);
+  var fitting = rows.filter(function (r) { return r.fits; });
+  var cheapest = fitting.slice().sort(function (a, b) { return a.cost - b.cost; })[0];
+  $("fit-summary").textContent = "Document: ~" + docTokens.toLocaleString() + " tokens (+ " + extra.toLocaleString() + " other prompt tokens, + " + expected.toLocaleString() + " expected output). Fits in " + fitting.length + " of " + rows.length + " models" +
+    (cheapest ? "; cheapest that fits: " + cheapest.model.name + " at $" + cheapest.cost.toFixed(4) + " per call." : ". Nothing fits — see the chunk line below.");
+  $("fit-rows").innerHTML = rows.map(function (r) {
+    var pct = r.pct.toFixed(1) + "%";
+    var head = r.headroom >= 0 ? r.headroom.toLocaleString() + " spare" : Math.abs(r.headroom).toLocaleString() + " over";
+    return "<tr><td style=\"padding:8px 6px\">" + r.model.name + "</td><td style=\"text-align:right;padding:8px 6px\">" + r.total.toLocaleString() + "</td><td style=\"text-align:right;padding:8px 6px\">" + pct + " · " + head + "</td><td style=\"padding:8px 6px\">" + (r.fits ? "✓ Fits" : "✗ " + r.reason) + "</td><td style=\"text-align:right;padding:8px 6px\">$" + r.cost.toFixed(4) + "</td></tr>";
+  }).join("");
+  var chunks = rows[0].chunks;
+  var chunkWords = chunks === 1 ? "1 chunk" : chunks.toLocaleString() + " chunks";
+  $("chunk-line").textContent = fitting.length < rows.length
+    ? "Doesn't fit everywhere: this document splits into " + chunkWords + " of 300 tokens — split it with the RAG Text Chunker and send the pieces instead."
+    : "Fits everywhere. If you ever need it split anyway, this document is " + chunkWords + " of 300 tokens.";
+}
+$("fit-form").addEventListener("input", run);
+document.querySelectorAll("[data-sample]").forEach(function (b) { b.addEventListener("click", function () { $("input-text").value = SAMPLES[b.dataset.sample]; run(); }); });
+run();
+</script>
+</body>
+</html>
