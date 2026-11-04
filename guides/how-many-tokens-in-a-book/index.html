@@ -18,11 +18,11 @@
 <p class="lede">An 80,000-word novel is about <strong>106,400 tokens</strong>. A 100,000-word non-fiction book is about 133,000.</p>
 <section class="prose"><h2>What it costs to summarize one</h2><p>Assume the full text goes in and a summary of about 21,280 tokens (20%) comes out:</p>
 <table><tr><th>Model</th><th>Input cost</th><th>Output cost</th><th>Total</th></tr>
-<tr><td>GPT-5</td><td>$0.1330</td><td>$0.2128</td><td><strong>$0.3458</strong></td></tr>
-<tr><td>Claude Sonnet 4.5</td><td>$0.3192</td><td>$0.3192</td><td><strong>$0.6384</strong></td></tr>
-<tr><td>Gemini 2.5 Pro</td><td>$0.1330</td><td>$0.2128</td><td><strong>$0.3458</strong></td></tr>
-<tr><td>Gemini 2.5 Flash</td><td>$0.0319</td><td>$0.0532</td><td><strong>$0.0851</strong></td></tr></table>
-<p>Two lessons: the summary is cheap because the book is mostly input tokens, and the cheapest model is about 7× cheaper than the flagship for the same job. The expensive question is not “can I afford to summarize a book” — it is “can I afford to do it 10,000 times”. That is where model choice, not prompt cleverness, moves the bill.</p>
+<tr><td>GPT-6.1 Sol</td><td>$0.2128</td><td>$0.2128</td><td><strong>$0.4256</strong></td></tr>
+<tr><td>Claude Sonnet 5.5</td><td>$0.2128</td><td>$0.2128</td><td><strong>$0.4256</strong></td></tr>
+<tr><td>Gemini 3.8 Flash</td><td>$0.0798</td><td>$0.0798</td><td><strong>$0.1596</strong></td></tr>
+<tr><td>GPT-6 Luna</td><td>$0.0106</td><td>$0.0106</td><td><strong>$0.0213</strong></td></tr></table>
+<p>Two lessons: the summary is cheap because the book is mostly input tokens, and the cheapest model is about 20× cheaper than the mid-range models for the same job. The expensive question is not “can I afford to summarize a book” — it is “can I afford to do it 10,000 times”. That is where model choice, not prompt cleverness, moves the bill.</p>
 <p class="note">Check your own document in the <a href="/token-counter/">token counter</a> before sending a book-length prompt anywhere.</p></section>
 </main>
 <footer class="site"><div class="wrap">AI Tools — free utilities for working with AI. <a href="/">Home</a> · <a href="/token-counter/">Token Counter</a> · <a href="/context-windows/">Context Windows</a> · <a href="/guides/">Guides</a></div></footer>

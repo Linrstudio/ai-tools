@@ -53,7 +53,7 @@ h3{font-size:1.1rem;letter-spacing:-.01em}
 .tool-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;transition:border-color .2s,box-shadow .2s,transform .2s}
 .tool-card:hover{border-color:var(--line-strong);box-shadow:var(--shadow-md);transform:translateY(-1px)}
 .tool-card b{display:block;margin-bottom:6px;font-size:1.02rem;letter-spacing:-.01em}
-.tool-card b a{color:var(--ink);text-decoration:none}
+.tool-card b a{color:var(--ink);text-decoration:none;display:inline-block}
 .tool-card b a:hover{color:var(--accent)}
 .tool-card b a::after{content:" →";color:var(--accent);font-weight:700}
 .tool-card span{color:var(--muted);font-size:.92rem;line-height:1.6}

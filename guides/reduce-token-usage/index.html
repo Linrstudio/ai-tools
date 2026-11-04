@@ -17,8 +17,8 @@
 <h1>8 ways to use fewer tokens</h1>
 <p class="lede">Token bills shrink from four levers: shorter inputs, shorter outputs, fewer calls, cheaper models. Everything below is one of the four.</p>
 <section class="prose">
-<p><strong>1. Cut the prompt, not the instruction.</strong> Remove greetings, repeated context, and examples that don't change the answer. Trimming a 5,000-token document to 3,000 saves 2,000 input tokens per call — at 1,000 calls a month on GPT-5, that's $2.50 a month for free.</p>
-<p><strong>2. Cap the output.</strong> Output tokens cost 4–10× input tokens. Ask for the length you need (“in 5 bullets”, “under 150 words”) instead of accepting the model's default length.</p>
+<p><strong>1. Cut the prompt, not the instruction.</strong> Remove greetings, repeated context, and examples that don't change the answer. Trimming a 5,000-token document to 3,000 saves 2,000 input tokens per call — at 1,000 calls a month on GPT-6.1 Sol, that's $4.00 a month for free.</p>
+<p><strong>2. Cap the output.</strong> Output tokens cost 5× input tokens. Ask for the length you need (“in 5 bullets”, “under 150 words”) instead of accepting the model's default length.</p>
 <p><strong>3. Summarize before reasoning.</strong> For long documents, summarize to 20% first, then reason over the summary. A book-length input drops from 106,400 tokens to about 21,280 for every downstream call.</p>
 <p><strong>4. Cache what repeats.</strong> System prompts and reference documents are the same every call. Prompt caching (where the provider offers it) bills repeated prefixes at a steep discount.</p>
 <p><strong>5. Use structured output.</strong> JSON or a fixed schema stops the model from padding answers with prose you then have to parse — and pay for.</p>
