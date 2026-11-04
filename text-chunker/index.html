@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Text Chunker — split text into token-sized chunks | AI Tools</title>
+<meta name="description" content="Paste a document and split it into retrieval-ready chunks by token budget, with sentence-aware boundaries and configurable overlap. Free, runs in your browser.">
+<link rel="canonical" href="https://ai-tools.qingyinhui.com/text-chunker/">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"RAG Text Chunker","description":"Split a document into token-sized chunks for RAG and embeddings, with sentence-aware boundaries and configurable overlap.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0"}}
+</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="/">AI<span>Tools</span></a>
+  <nav class="main"><a href="/">Home</a><a href="/token-counter/">Token Counter</a><a href="/context-windows/">Context Windows</a><a href="/guides/">Guides</a></nav>
+</div></header>
+<main class="wrap">
+  <p class="kicker">Tool</p>
+  <h1>RAG Text Chunker</h1>
+  <p class="lede">Paste a document and split it into retrieval-ready chunks: sentence-aware boundaries, a token budget per chunk, and overlap so a fact straddling a cut still shows up whole. Everything runs in your browser; your text never leaves the page.</p>
+
+  <div class="calc-grid">
+    <form class="card" id="chunk-form">
+      <h2>Your document</h2>
+      <div class="field"><label for="input-text">Paste text</label>
+        <textarea id="input-text" rows="12" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:1rem" placeholder="Paste an article, a doc, markdown…"></textarea></div>
+      <div class="row2">
+        <div class="field"><label for="chunk-size">Chunk size (tokens)</label><input id="chunk-size" type="number" step="1" min="50" value="300"><span class="hint">Start with 300–500 for most RAG setups.</span></div>
+        <div class="field"><label for="overlap">Overlap (tokens)</label><input id="overlap" type="number" step="1" min="0" value="50"><span class="hint">About 10–15% of chunk size is a good default.</span></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <button type="button" class="btn ghost" data-sample="en">Sample: English</button>
+        <button type="button" class="btn ghost" data-sample="zh">Sample: Chinese</button>
+        <button type="button" class="btn ghost" id="copy-all-btn">Copy all chunks</button>
+        <button type="button" class="btn ghost" id="download-btn">Download .txt</button>
+      </div>
+    </form>
+
+    <div class="card">
+      <h2>Chunks</h2>
+      <div class="stats">
+        <div class="stat"><div class="k">Chunks</div><div class="v" id="st-count">–</div></div>
+        <div class="stat"><div class="k">Document tokens</div><div class="v" id="st-total">–</div></div>
+        <div class="stat"><div class="k">Avg / median tokens</div><div class="v" id="st-avg">–</div></div>
+        <div class="stat"><div class="k">Smallest / largest</div><div class="v" id="st-range">–</div></div>
+        <div class="stat"><div class="k">Overlap duplication</div><div class="v" id="st-dup">–</div></div>
+      </div>
+      <div id="chunk-list"><p class="note">Paste text to see chunks.</p></div>
+      <p class="note">Token counts use this site's estimator (1.33 per English word, 0.6 per CJK character, 0.25 per other character) — the same numbers as the Token Counter. Treat them as planning estimates, not exact tiktoken counts: for exact counts, run the same split through your model's tokenizer before indexing.</p>
+    </div>
+  </div>
+
+  <section class="prose">
+    <h2>Why chunk at all</h2>
+    <p>Embeddings work best on focused passages. Embed a whole 10,000-token document as one vector and the retrieval query has to match the entire document at once; split it into 300–500 token pieces and each chunk stands for one idea, so the right passage surfaces. Chunking is the step in a RAG pipeline where most quality is won or lost — before any embedding model runs.</p>
+    <h2>How this splitter works</h2>
+    <p>It packs whole sentences into each chunk until the token budget is full, so cuts land on sentence boundaries instead of mid-sentence. Lines are respected first, so markdown lists, headings and code blocks stay intact where possible. A sentence longer than the budget is split by words. Overlap carries the trailing sentences of one chunk into the next, so an idea that straddles a cut still appears whole in at least one chunk — at the cost of duplicated embedding calls, which the stats above show as a percentage.</p>
+    <h2>Picking a size and overlap</h2>
+    <p>Start with 300–500 tokens per chunk and overlap around 10–15% of that. Smaller chunks retrieve more precisely but lose context; larger chunks keep context but dilute the match. There is no universal best size — try one setting on a real document, check whether the chunks you'd want retrieved actually come back, and adjust from there.</p>
+    <p class="note">Next: check a chunk against the <a href="/token-counter/">Token Counter</a> for exact cost, or the <a href="/context-windows/">context window table</a> to see how many chunks fit in one prompt.</p>
+  </section>
+</main>
+<footer class="site"><div class="wrap">AI Tools — free utilities for working with AI. <a href="/">Home</a> · <a href="/token-counter/">Token Counter</a> · <a href="/context-windows/">Context Windows</a> · <a href="/guides/">Guides</a></div></footer>
+<script src="/assets/token-est.js?v=2"></script>
+<script src="/assets/chunker.js?v=1"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var SAMPLES = {
+  en: "Retrieval-augmented generation, or RAG, connects a language model to your own documents. Instead of answering only from training data, the model first retrieves the passages most relevant to the question and then grounds its answer in them. That grounding is what makes RAG answers checkable: every claim can be traced back to a chunk you indexed.\n\nThe pipeline has two phases. Indexing happens once, ahead of time: documents are loaded, split into chunks, embedded into vectors, and stored. Retrieval happens on every question: the question is embedded the same way, the nearest chunks are found, and they are placed into the prompt as context. The model then answers from that context rather than from memory.\n\nChunking is where most RAG quality is decided. Chunks that are too large mix several ideas into one vector, so retrieval becomes vague. Chunks that are too small lose the surrounding context that makes a passage meaningful. A common starting point is 300 to 500 tokens per chunk with 50 to 100 tokens of overlap, then measuring retrieval quality on real questions and adjusting from there.\n\nOverlap exists for one reason: ideas do not respect chunk boundaries. A fact that lands exactly on a cut would otherwise be split across two chunks and match neither well. Repeating the trailing sentences into the next chunk costs extra embedding calls and storage, but it keeps boundary facts retrievable. The trade-off is visible in the duplication percentage above.\n\nThe only way to know whether a setting works is to measure it. Build a small evaluation set of real questions, run retrieval at two or three chunk sizes, and check whether the passages a human would pick actually come back in the top results. A setting that looks tidy on paper but misses the passage your users need is the wrong setting, however principled it seemed.",
+  zh: "检索增强生成，也就是 RAG，是把语言模型接到你自己的文档上。模型不再只凭训练数据回答，而是先检索与问题最相关的段落，再基于这些段落作答。这样一来，每个结论都可以追溯到你索引过的原文，答案变得可以核查。\n\n整个流程分两个阶段。索引只做一次：加载文档、切分成块、转成向量、存入向量库。检索则每次提问都会发生：问题同样被转成向量，找到最近的几个块，放进提示词当作上下文，模型据此作答，而不是凭记忆作答。\n\n切分是决定 RAG 质量最关键的一步。块太大，一个向量里混进好几个意思，检索就变模糊；块太小，又丢掉了让段落有意义的上下文。常见的起点是每块 300 到 500 个 token，重叠 50 到 100 个 token，然后用真实问题测检索效果，再据此调整。\n\n重叠存在的理由只有一个：意思不会乖乖待在切分边界之内。一个事实如果正好落在切口上，就会被劈成两半，两边都匹配不好。把上一块的末尾句子重复进下一块，要多花一些向量化和存储成本，但能保住边界上的事实不丢失。\n\n参数合不合适，最终要靠实测来判断。准备一小批真实问题，在两三种切分尺寸下跑检索，看人工会挑的段落是不是真的回到了前几名。一个纸面上好看、却捞不回用户需要的段落的参数，再有道理也是错的。先在小规模上验证，再推广到全库，比一上来就全量索引更省成本，也更容易定位问题出在切分、向量化还是检索哪一步。"
+};
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function run() {
+  var text = $("input-text").value;
+  var size = parseInt($("chunk-size").value, 10) || 500;
+  var overlap = parseInt($("overlap").value, 10) || 0;
+  if (!text.trim()) {
+    ["st-count", "st-total", "st-avg", "st-range", "st-dup"].forEach(function (id) { $(id).textContent = "–"; });
+    $("chunk-list").innerHTML = '<p class="note">Paste text to see chunks.</p>';
+    window._chunks = [];
+    return;
+  }
+  var result = TextChunker.chunkText(text, size, overlap);
+  var st = TextChunker.stats(result);
+  window._chunks = result.chunks;
+  $("st-count").textContent = st.count;
+  $("st-total").textContent = st.totalTokens.toLocaleString();
+  $("st-avg").textContent = st.avg + " / " + st.median;
+  $("st-range").textContent = st.min + " – " + st.max;
+  $("st-dup").textContent = st.overlapTokens.toLocaleString() + " tokens (" + st.duplicationPct + "%)";
+  $("chunk-list").innerHTML = result.chunks.map(function (c) {
+    return '<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>Chunk ' + c.index + '</strong><span class="hint">~' + c.tokens + ' tokens' + (c.overlapTokens ? ' · ' + c.overlapTokens + ' overlap' : '') + '</span><button type="button" class="btn ghost" data-copy="' + (c.index - 1) + '">Copy</button></div><div style="white-space:pre-wrap;margin-top:8px">' + esc(c.text) + '</div></div>';
+  }).join("");
+  document.querySelectorAll("[data-copy]").forEach(function (b) { b.addEventListener("click", function () {
+    var c = window._chunks[parseInt(b.dataset.copy, 10)];
+    if (!c) return;
+    navigator.clipboard.writeText(c.text).then(function () { b.textContent = "Copied!"; setTimeout(function () { b.textContent = "Copy"; }, 1500); });
+  }); });
+}
+$("chunk-form").addEventListener("input", run);
+document.querySelectorAll("[data-sample]").forEach(function (b) { b.addEventListener("click", function () { $("input-text").value = SAMPLES[b.dataset.sample]; run(); }); });
+$("copy-all-btn").addEventListener("click", function () {
+  if (!window._chunks || !window._chunks.length) return;
+  var all = window._chunks.map(function (c) { return c.text; }).join("\n\n---\n\n");
+  navigator.clipboard.writeText(all).then(function () { $("copy-all-btn").textContent = "Copied!"; setTimeout(function () { $("copy-all-btn").textContent = "Copy all chunks"; }, 1500); });
+});
+$("download-btn").addEventListener("click", function () {
+  if (!window._chunks || !window._chunks.length) return;
+  var all = window._chunks.map(function (c) { return c.text; }).join("\n\n---\n\n");
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([all], { type: "text/plain" }));
+  a.download = "chunks.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+run();
+</script>
+</body>
+</html>
