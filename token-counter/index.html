@@ -33,6 +33,7 @@
         <div class="field"><label for="model">Model</label><select id="model"></select></div>
         <div class="field"><label for="out-tokens">Expected output tokens</label><input id="out-tokens" type="number" step="1" min="0" placeholder="Leave blank = same as input"><span class="hint">Roughly: summary ≈ 20% of input, rewrite ≈ 100%</span></div>
       </div>
+      <div style="margin-top:10px"><label style="font-size:1rem"><input type="checkbox" id="batch-toggle"> Batch API pricing (50% off, async)</label><span class="hint"> Applies the 50% Batch discount to every cost below.</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
         <button type="button" class="btn ghost" data-sample="en">Sample: English</button>
         <button type="button" class="btn ghost" data-sample="zh">Sample: Chinese</button>
@@ -53,6 +54,7 @@
       </div>
       <table class="lines"><tbody id="tok-lines"></tbody></table>
       <p class="note">Estimate method: 1.33 tokens per English word, 0.6 per CJK character, 0.25 per other character. Real tokenizers (BPE) vary by model and language; treat this as a budgeting estimate, not a billing figure. Prices are indicative list prices per 1M tokens, checked 2026-11-04 — providers reprice often, so verify before budgeting a product on them.</p>
+      <p class="note" id="batch-note" style="display:none">Batch prices are 50% of the standard rates above (OpenAI Batch API, Anthropic Message Batches API, Google Gemini Batch API — checked 2026-11-04). Batch is asynchronous bulk processing, not real time: jobs return within about 24 hours (Gemini target 24 hours), so use standard pricing when you need an immediate reply. Gemini Batch rates follow the same date change as standard rates ($0.375/$1.875 through Dec 31, 2026, then $0.75/$3.75).</p>
     </div>
   </div>
 
@@ -66,7 +68,7 @@
 </main>
 <footer class="site"><div class="wrap">AI Tools — free utilities for working with AI. <a href="/">Home</a> · <a href="/token-counter/">Token Counter</a> · <a href="/context-windows/">Context Windows</a> · <a href="/guides/">Guides</a></div></footer>
 
-<script src="/assets/token-est.js?v=2"></script>
+<script src="/assets/token-est.js?v=3"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 $("model").innerHTML = MODELS.list.map(m => `<option value="${m.id}">${m.name} — ${m.context.toLocaleString()} ctx</option>`).join("");
@@ -76,12 +78,15 @@ const SAMPLES = {
   code: "function estimateTokens(text) {\n  const words = text.match(/[A-Za-z]+/g) || [];\n  return Math.round(words.length * 1.33);\n}\n// TODO: handle CJK characters and punctuation separately."
 };
 const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+const rateFmt = (v) => parseFloat(v.toFixed(4)).toString();
 function run(){
   const text = $("input-text").value;
   const est = estimateTokens(text);
   const model = modelById($("model").value);
   const out = $("out-tokens").value === "" ? est.tokens : Math.max(0, parseInt($("out-tokens").value, 10) || 0);
-  const c = costFor(model, est.tokens, out);
+  const bf = $("batch-toggle").checked ? BATCH_DISCOUNT : 1;
+  const c0 = costFor(model, est.tokens, out);
+  const c = { inputCost: c0.inputCost * bf, outputCost: c0.outputCost * bf, total: c0.total * bf };
   $("st-tokens").textContent = est.tokens.toLocaleString();
   $("st-range").textContent = Math.round(est.tokens * 0.8).toLocaleString() + " – " + Math.round(est.tokens * 1.2).toLocaleString();
   $("st-ctx").textContent = model.context ? (est.tokens / model.context * 100).toFixed(1) + "%" : "—";
@@ -95,10 +100,11 @@ function run(){
     `<tr><td>Input tokens (est.)</td><td>${est.tokens.toLocaleString()}</td></tr>` +
     `<tr><td>Output tokens (assumed)</td><td>${out.toLocaleString()}</td></tr>` +
     `<tr><td>Cost per 1,000 calls</td><td>${money(c.total * 1000)}</td></tr>` +
-    `<tr class="total"><td>Model rate</td><td>$${model.input} / $${model.output} per 1M in/out</td></tr>`;
+    `<tr class="total"><td>Model rate</td><td>$${rateFmt(model.input * bf)} / $${rateFmt(model.output * bf)} per 1M in/out${bf < 1 ? " (Batch)" : ""}</td></tr>`;
   window._last = { est, model, out, cost: c };
 }
 $("tok-form").addEventListener("input", run);
+$("batch-toggle").addEventListener("change", function () { $("batch-note").style.display = this.checked ? "" : "none"; run(); });
 document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("click", () => { $("input-text").value = SAMPLES[b.dataset.sample]; run(); }));
 $("copy-btn").addEventListener("click", () => { const l = window._last; if (!l) return;
   navigator.clipboard.writeText(`Token estimate (${l.model.name}): ${l.est.tokens.toLocaleString()} input tokens, ${l.out.toLocaleString()} output tokens, ~${money(l.cost.total)} per call.`).then(() => { $("copy-btn").textContent = "Copied!"; setTimeout(() => $("copy-btn").textContent = "Copy summary", 1500); }); });

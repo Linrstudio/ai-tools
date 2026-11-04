@@ -30,6 +30,7 @@
         <div class="field"><label for="extra-tokens">Other prompt tokens</label><input id="extra-tokens" type="number" step="1" min="0" value="0"><span class="hint">System prompt + instructions around the document. 0 if it's just the document.</span></div>
         <div class="field"><label for="output-tokens">Expected output (tokens)</label><input id="output-tokens" type="number" step="1" min="0" value="1000"><span class="hint">Summary ≈ 20% of input, rewrite ≈ 100%. A reply also has a per-model cap (see below).</span></div>
       </div>
+      <div style="margin-top:10px"><label style="font-size:1rem"><input type="checkbox" id="batch-toggle"> Batch API pricing (50% off, async)</label><span class="hint"> Applies the 50% Batch discount to every cost below.</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
         <button type="button" class="btn ghost" data-sample="en">Sample: short article</button>
         <button type="button" class="btn ghost" data-sample="zh">Sample: Chinese article</button>
@@ -45,6 +46,7 @@
       </table></div>
       <p id="chunk-line" class="note"></p>
       <p class="note">Token counts use this site's estimator (1.33 per English word, 0.6 per CJK character, 0.25 per other character) — the same numbers as the Token Counter. The fit rule here is input + expected output inside the window, which is an approximation: some models cap input separately, and Gemini shares one pool for input and output. For an exact answer, check the provider's own limits before a production call.</p>
+      <p class="note" id="batch-note" style="display:none">Batch prices are 50% of the standard rates above (OpenAI Batch API, Anthropic Message Batches API, Google Gemini Batch API — checked 2026-11-04). Batch is asynchronous bulk processing, not real time: jobs return within about 24 hours (Gemini target 24 hours), so use standard pricing when you need an immediate reply. Gemini Batch rates follow the same date change as standard rates ($0.375/$1.875 through Dec 31, 2026, then $0.75/$3.75).</p>
     </div>
   </div>
 
@@ -59,7 +61,7 @@
   </section>
 </main>
 <footer class="site"><div class="wrap">AI Tools — free utilities for working with AI. <a href="/">Home</a> · <a href="/token-counter/">Token Counter</a> · <a href="/context-windows/">Context Windows</a> · <a href="/guides/">Guides</a></div></footer>
-<script src="/assets/token-est.js?v=2"></script>
+<script src="/assets/token-est.js?v=3"></script>
 <script src="/assets/doc-fit.js?v=1"></script>
 <script>
 var $ = function (id) { return document.getElementById(id); };
@@ -78,7 +80,9 @@ function run() {
   var docTokens = estimateTokens(text).tokens;
   var extra = parseInt($("extra-tokens").value, 10) || 0;
   var expected = parseInt($("output-tokens").value, 10) || 0;
+  var bf = $("batch-toggle").checked ? BATCH_DISCOUNT : 1;
   var rows = DocFit.fitCheck(docTokens, extra, expected, MODELS.list);
+  rows.forEach(function (r) { r.cost = r.cost * bf; });
   var fitting = rows.filter(function (r) { return r.fits; });
   var cheapest = fitting.slice().sort(function (a, b) { return a.cost - b.cost; })[0];
   $("fit-summary").textContent = "Document: ~" + docTokens.toLocaleString() + " tokens (+ " + extra.toLocaleString() + " other prompt tokens, + " + expected.toLocaleString() + " expected output). Fits in " + fitting.length + " of " + rows.length + " models" +
@@ -95,6 +99,7 @@ function run() {
     : "Fits everywhere. If you ever need it split anyway, this document is " + chunkWords + " of 300 tokens.";
 }
 $("fit-form").addEventListener("input", run);
+$("batch-toggle").addEventListener("change", function () { $("batch-note").style.display = this.checked ? "" : "none"; run(); });
 document.querySelectorAll("[data-sample]").forEach(function (b) { b.addEventListener("click", function () { $("input-text").value = SAMPLES[b.dataset.sample]; run(); }); });
 run();
 </script>

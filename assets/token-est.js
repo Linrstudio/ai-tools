@@ -30,9 +30,14 @@ function estimateTokens(text) {
   const tokens = Math.round(words * 1.33 + cjk * 0.6 + other * 0.25);
   return { chars: text.length, words, cjk, other, tokens };
 }
+/* Batch API: all three vendors price asynchronous batch requests at 50% of
+   standard input/output rates (OpenAI Batch API FAQ, Anthropic Message
+   Batches API, Google Gemini Batch API — checked 2026-11-04). Batch prices
+   shown on this site are always standard rate x BATCH_DISCOUNT. */
+const BATCH_DISCOUNT = 0.5;
 function modelById(id) { return MODELS.list.find(m => m.id === id) || MODELS.list[0]; }
 function costFor(model, inTokens, outTokens) {
   return { inputCost: inTokens / 1e6 * model.input, outputCost: outTokens / 1e6 * model.output,
            total: inTokens / 1e6 * model.input + outTokens / 1e6 * model.output };
 }
-if (typeof module !== "undefined" && module.exports) module.exports = { MODELS, estimateTokens, modelById, costFor };
+if (typeof module !== "undefined" && module.exports) module.exports = { MODELS, estimateTokens, modelById, costFor, BATCH_DISCOUNT };

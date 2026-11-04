@@ -23,7 +23,12 @@
 
   <div class="calc-grid">
     <form class="card" id="img-form">
-      <h2>Your image</h2>
+      <h2 id="img-form-title">Your image</h2>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px">
+        <label style="font-size:1rem"><input type="radio" name="img-mode" value="image" checked> Image dimensions</label>
+        <label style="font-size:1rem"><input type="radio" name="img-mode" value="pdf"> PDF pages</label>
+      </div>
+      <div id="img-dim-fields">
       <div class="row2">
         <div class="field"><label for="img-w">Width (pixels)</label><input id="img-w" type="number" step="1" min="1" value="1920"></div>
         <div class="field"><label for="img-h">Height (pixels)</label><input id="img-h" type="number" step="1" min="1" value="1080"></div>
@@ -35,8 +40,12 @@
         <button type="button" class="btn ghost" data-preset="3840,2160">4K 3840×2160</button>
         <button type="button" class="btn ghost" data-preset="512,512">Icon 512×512</button>
       </div>
+      </div>
+      <div id="pdf-fields" style="display:none">
+        <div class="field"><label for="pdf-pages">Pages</label><input id="pdf-pages" type="number" step="1" min="1" value="10"><span class="hint">Number of pages in the PDF. Gemini bills each page at the flat media_resolution budget below; OpenAI and Claude have no fixed per-page formula (see the note under the results).</span></div>
+      </div>
       <div class="row2" style="margin-top:12px">
-        <div class="field"><label for="openai-detail">OpenAI detail level</label>
+        <div class="field" id="openai-detail-field"><label for="openai-detail">OpenAI detail level</label>
           <select id="openai-detail" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:1rem">
             <option value="auto" selected>auto (default — same as original)</option>
             <option value="high">high (2,500-patch budget)</option>
@@ -48,18 +57,21 @@
             <option value="medium">medium — 560 tokens</option>
             <option value="high" selected>high — 1,120 tokens</option>
             <option value="ultra_high">ultra_high — 2,240 tokens</option>
-          </select><span class="hint">Gemini's count is a flat budget per image — dimensions don't change it.</span></div>
+          </select><span class="hint">Gemini's count is a flat budget per image — dimensions don't change it. In PDF mode the same budget applies per page.</span></div>
       </div>
+      <div style="margin-top:12px"><label style="font-size:1rem"><input type="checkbox" id="batch-toggle"> Batch API pricing (50% off, async)</label><span class="hint"> Applies the 50% Batch discount to every $ column below.</span></div>
     </form>
 
     <div class="card">
       <h2>What it costs</h2>
       <p id="spread-line" class="note">Enter dimensions to compare.</p>
       <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.95rem">
-        <thead><tr><th style="text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)">Model</th><th style="text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)">Tokens / image</th><th style="text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)">Resized to</th><th style="text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)">$ / image</th><th style="text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)">$ / 1,000 images</th></tr></thead>
+        <thead><tr><th style="text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)">Model</th><th id="th-tokens" style="text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)">Tokens / image</th><th id="th-resized" style="text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)">Resized to</th><th id="th-per" style="text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)">$ / image</th><th id="th-per1000" style="text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)">$ / 1,000 images</th></tr></thead>
         <tbody id="img-rows"></tbody>
       </table></div>
       <p class="note">Costs use this site's model prices (see the <a href="/context-windows/">context window table</a>). Counts are estimates from the vendors' documented formulas, not billed counts: OpenAI notes billing can differ by one token, and Claude's exact downscale rule is approximated here. For an exact count, use OpenAI's calculator, Anthropic's count endpoint, or Gemini's countTokens API.</p>
+      <p class="note" id="pdf-note" style="display:none">PDF mode counts pages, not pixels. Gemini bills each page at the flat media_resolution budget (280 / 560 / 1,120 / 2,240 tokens per page), so pages × budget is the page cost. OpenAI and Claude show “—” on purpose: both send extracted text plus one image per page, so the per-page total also depends on the extracted text — and neither publishes a fixed per-page formula. Claude's own docs put the extracted text alone at typically 1,500–3,000 tokens per page, with the page-image tokens on top (28×28 patches, render size unpublished). For an exact PDF count, run the vendor's count endpoint on your actual file.</p>
+      <p class="note" id="batch-note" style="display:none">Batch prices are 50% of the standard rates above (OpenAI Batch API, Anthropic Message Batches API, Google Gemini Batch API — checked 2026-11-04). Batch is asynchronous bulk processing, not real time: jobs return within about 24 hours (Gemini target 24 hours), so use standard pricing when you need an immediate reply. Gemini Batch rates follow the same date change as standard rates ($0.375/$1.875 through Dec 31, 2026, then $0.75/$3.75).</p>
     </div>
   </div>
 
@@ -76,13 +88,57 @@
   </section>
 </main>
 <footer class="site"><div class="wrap">AI Tools — free utilities for working with AI. <a href="/">Home</a> · <a href="/token-counter/">Token Counter</a> · <a href="/context-windows/">Context Windows</a> · <a href="/guides/">Guides</a></div></footer>
-<script src="/assets/token-est.js?v=2"></script>
-<script src="/assets/image-token.js?v=1"></script>
+<script src="/assets/token-est.js?v=3"></script>
+<script src="/assets/image-token.js?v=2"></script>
 <script>
 var $ = function (id) { return document.getElementById(id); };
 function fmtMoney(v, dp) { return "$" + v.toFixed(dp); }
 function fmtPerImage(v) { return "$" + parseFloat(v.toFixed(6)).toString(); }
+function isPdfMode() {
+  var sel = document.querySelector('input[name="img-mode"]:checked');
+  return sel && sel.value === "pdf";
+}
+function batchFactor() { return $("batch-toggle").checked ? BATCH_DISCOUNT : 1; }
+function setMode() {
+  var pdf = isPdfMode();
+  $("img-dim-fields").style.display = pdf ? "none" : "";
+  $("pdf-fields").style.display = pdf ? "" : "none";
+  $("openai-detail-field").style.display = pdf ? "none" : "";
+  $("img-form-title").textContent = pdf ? "Your PDF" : "Your image";
+  $("th-tokens").textContent = pdf ? "Tokens / PDF" : "Tokens / image";
+  $("th-resized").textContent = pdf ? "Pages" : "Resized to";
+  $("th-per").textContent = pdf ? "$ / PDF" : "$ / image";
+  $("th-per1000").textContent = pdf ? "$ / 1,000 PDFs" : "$ / 1,000 images";
+  $("pdf-note").style.display = pdf ? "" : "none";
+  run();
+}
+function runPdf() {
+  var pages = parseInt($("pdf-pages").value, 10);
+  if (!pages || pages < 1) {
+    $("spread-line").textContent = "Enter a page count of 1 or more.";
+    $("img-rows").innerHTML = "";
+    return;
+  }
+  pages = Math.min(pages, 100000);
+  var res = $("gemini-res").value;
+  var bf = batchFactor();
+  var rows = MODELS.list.map(function (m) {
+    if (m.id.indexOf("gemini-") === 0) {
+      return { model: m, vendor: "Gemini", tokens: ImageTokens.geminiPdfTokens(pages, res) };
+    }
+    return { model: m, vendor: m.id.indexOf("gpt-") === 0 ? "OpenAI" : "Claude", tokens: null };
+  });
+  var g = rows.filter(function (x) { return x.tokens !== null; })[0];
+  $("spread-line").textContent = "A " + pages.toLocaleString() + "-page PDF on Gemini at " + res + " resolution: " + g.tokens.toLocaleString() + " tokens (" + ImageTokens.GEMINI_BUDGETS[res].toLocaleString() + " per page). OpenAI and Claude show — because their per-page total also includes extracted text and neither publishes a fixed per-page formula." +
+    (bf < 1 ? " Batch prices shown (50% off standard)." : "");
+  $("img-rows").innerHTML = rows.map(function (x) {
+    if (x.tokens === null) return "<tr><td style=\"padding:8px 6px\">" + x.model.name + " <span class=\"hint\">(" + x.vendor + ")</span></td><td style=\"text-align:right;padding:8px 6px\">—</td><td style=\"padding:8px 6px\">no fixed per-page formula</td><td style=\"text-align:right;padding:8px 6px\">–</td><td style=\"text-align:right;padding:8px 6px\">–</td></tr>";
+    var c = ImageTokens.costPerImage(x.tokens, x.model.input) * bf;
+    return "<tr><td style=\"padding:8px 6px\">" + x.model.name + " <span class=\"hint\">(" + x.vendor + ")</span></td><td style=\"text-align:right;padding:8px 6px\">" + x.tokens.toLocaleString() + "</td><td style=\"padding:8px 6px\">" + pages.toLocaleString() + " pages</td><td style=\"text-align:right;padding:8px 6px\">" + fmtPerImage(c) + "</td><td style=\"text-align:right;padding:8px 6px\">" + fmtMoney(c * 1000, 2) + "</td></tr>";
+  }).join("");
+}
 function run() {
+  if (isPdfMode()) { runPdf(); return; }
   var w = parseInt($("img-w").value, 10);
   var h = parseInt($("img-h").value, 10);
   if (!w || !h || w < 1 || h < 1) {
@@ -93,6 +149,7 @@ function run() {
   w = Math.min(w, 100000); h = Math.min(h, 100000);
   var detail = $("openai-detail").value;
   var res = $("gemini-res").value;
+  var bf = batchFactor();
   var rows = MODELS.list.map(function (m) {
     var r, vendor;
     if (m.id.indexOf("gpt-") === 0) { r = ImageTokens.openaiImageTokens(w, h, detail); vendor = "OpenAI"; }
@@ -105,14 +162,17 @@ function run() {
   var min = Math.min.apply(null, ok.map(function (x) { return x.r.tokens; }));
   var max = Math.max.apply(null, ok.map(function (x) { return x.r.tokens; }));
   $("spread-line").textContent = "Same image: " + min.toLocaleString() + " – " + max.toLocaleString() + " tokens depending on vendor (" + (max / min).toFixed(1) + "× spread). " +
-    (rows.some(function (x) { return x.r.rejected; }) ? "OpenAI auto rejects this size (>30,000 patches) — switch to high or shrink it first." : "");
+    (rows.some(function (x) { return x.r.rejected; }) ? "OpenAI auto rejects this size (>30,000 patches) — switch to high or shrink it first." : "") +
+    (bf < 1 ? " Batch prices shown (50% off standard)." : "");
   $("img-rows").innerHTML = rows.map(function (x) {
     if (x.r.rejected) return "<tr><td style=\"padding:8px 6px\">" + x.model.name + " <span class=\"hint\">(" + x.vendor + ")</span></td><td style=\"text-align:right;padding:8px 6px\">Rejected</td><td style=\"padding:8px 6px\">over 30,000 patches</td><td style=\"text-align:right;padding:8px 6px\">–</td><td style=\"text-align:right;padding:8px 6px\">–</td></tr>";
-    var c = ImageTokens.costPerImage(x.r.tokens, x.model.input);
+    var c = ImageTokens.costPerImage(x.r.tokens, x.model.input) * bf;
     return "<tr><td style=\"padding:8px 6px\">" + x.model.name + " <span class=\"hint\">(" + x.vendor + ")</span></td><td style=\"text-align:right;padding:8px 6px\">" + x.r.tokens.toLocaleString() + "</td><td style=\"padding:8px 6px\">" + x.resized + "</td><td style=\"text-align:right;padding:8px 6px\">" + fmtPerImage(c) + "</td><td style=\"text-align:right;padding:8px 6px\">" + fmtMoney(c * 1000, 2) + "</td></tr>";
   }).join("");
 }
 $("img-form").addEventListener("input", run);
+document.querySelectorAll('input[name="img-mode"]').forEach(function (r) { r.addEventListener("change", setMode); });
+$("batch-toggle").addEventListener("change", function () { $("batch-note").style.display = this.checked ? "" : "none"; run(); });
 document.querySelectorAll("[data-preset]").forEach(function (b) { b.addEventListener("click", function () {
   var p = b.dataset.preset.split(",");
   $("img-w").value = p[0]; $("img-h").value = p[1]; run();

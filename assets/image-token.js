@@ -94,6 +94,14 @@
     return GEMINI_BUDGETS[resolution] || GEMINI_BUDGETS.high;
   }
 
+  // Gemini PDF mode: each page bills the same flat budget as one image,
+  // so a PDF costs pages x the media_resolution budget. OpenAI and Claude
+  // have no fixed per-page formula (see the calculator page's note), so
+  // this helper deliberately covers Gemini only.
+  function geminiPdfTokens(pages, resolution) {
+    return pages * geminiImageTokens(resolution);
+  }
+
   function costPerImage(tokens, inputPricePer1M) {
     return tokens / 1e6 * inputPricePer1M;
   }
@@ -102,6 +110,7 @@
     openaiImageTokens: openaiImageTokens,
     claudeImageTokens: claudeImageTokens,
     geminiImageTokens: geminiImageTokens,
+    geminiPdfTokens: geminiPdfTokens,
     costPerImage: costPerImage,
     GEMINI_BUDGETS: GEMINI_BUDGETS
   };
