@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokens vs words vs characters: what's the difference? | AI Tools</title>
+<meta name="description" content="Words are what you write, characters are what you count, tokens are what you're billed for. How they convert.">
+<link rel="canonical" href="https://ai-tools.qingyinhui.com/guides/tokens-vs-words-characters/">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="/">AI<span>Tools</span></a>
+  <nav class="main"><a href="/">Home</a><a href="/token-counter/">Token Counter</a><a href="/context-windows/">Context Windows</a><a href="/guides/">Guides</a></nav>
+</div></header>
+<main class="wrap">
+<h1>Tokens vs words vs characters</h1>
+<p class="lede">Three units, three different jobs. Words are for humans. Characters are for storage. Tokens are for models — and for billing.</p>
+<section class="prose"><h2>The conversions</h2>
+<table><tr><th>Text</th><th>Words / chars</th><th>≈ tokens</th></tr>
+<tr><td>1000 English words</td><td>1000 words</td><td>1,330</td></tr>
+<tr><td>1000 Chinese characters</td><td>1000 chars</td><td>600</td></tr>
+<tr><td>An 80,000-word novel</td><td>80,000 words</td><td>106,400</td></tr></table>
+<h2>Why tokens exist at all</h2><p>Models split text into subword chunks (tokens) learned from training data, because a fixed vocabulary of whole words can't cover every language, name, or typo. Common words are often one token; rare words split into two or three; a long number can be several. That is why two passages with the same word count can differ by 30% in tokens — and why counting words to budget an AI bill always drifts.</p>
+<p class="note">Stop estimating from word counts: paste the actual text into the <a href="/token-counter/">token counter</a>.</p></section>
+</main>
+<footer class="site"><div class="wrap">AI Tools — free utilities for working with AI. <a href="/">Home</a> · <a href="/token-counter/">Token Counter</a> · <a href="/context-windows/">Context Windows</a> · <a href="/guides/">Guides</a></div></footer>
+</body>
+</html>

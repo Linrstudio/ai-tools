@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Context Windows & Prices (2026) | AI Tools</title>
+<meta name="description" content="Context window size and list price per million tokens for GPT-5, GPT-4o, Claude and Gemini, in one table.">
+<link rel="canonical" href="https://ai-tools.qingyinhui.com/context-windows/">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="/">AI<span>Tools</span></a>
+  <nav class="main"><a href="/">Home</a><a href="/token-counter/">Token Counter</a><a href="/context-windows/">Context Windows</a><a href="/guides/">Guides</a></nav>
+</div></header>
+<main class="wrap">
+
+<h1>Model context windows &amp; prices</h1>
+<p class="lede">The two numbers that decide whether a model fits your job: how much it can read at once, and what it charges for reading and writing. Prices are indicative list prices per 1M tokens, checked 2026-11-02 — providers reprice often, so verify before budgeting a product on them.</p>
+<table><tr><th>Model</th><th>Context window (tokens)</th><th>Input / 1M</th><th>Output / 1M</th></tr>
+<tr><td>GPT-5</td><td>400,000</td><td>$1.25</td><td>$10</td></tr>
+<tr><td>GPT-5 mini</td><td>400,000</td><td>$0.25</td><td>$2</td></tr>
+<tr><td>GPT-4o</td><td>128,000</td><td>$2.5</td><td>$10</td></tr>
+<tr><td>Claude Sonnet 4.5</td><td>200,000</td><td>$3</td><td>$15</td></tr>
+<tr><td>Claude Haiku 4.5</td><td>200,000</td><td>$1</td><td>$5</td></tr>
+<tr><td>Gemini 2.5 Pro</td><td>1,000,000</td><td>$1.25</td><td>$10</td></tr>
+<tr><td>Gemini 2.5 Flash</td><td>1,000,000</td><td>$0.3</td><td>$2.5</td></tr></table>
+<section class="prose"><h2>How to read this table</h2><p>A 400,000-token window (GPT-5) holds roughly 300,000 English words — about four novels. A 128,000-token window (GPT-4o) holds roughly 96,000 words. But “fits” is not “works well”: accuracy on the middle of a very long context is worse than on a short one, so the practical window for careful work is smaller than the advertised one. Cost is the other half: output tokens run 4–10× input prices, so a model that writes long replies can cost more than a “cheaper” model with a shorter window.</p>
+<p class="note">Try your own text in the <a href="/token-counter/">token counter</a> to see how much of each window it uses.</p></section>
+</main>
+<footer class="site"><div class="wrap">AI Tools — free utilities for working with AI. <a href="/">Home</a> · <a href="/token-counter/">Token Counter</a> · <a href="/context-windows/">Context Windows</a> · <a href="/guides/">Guides</a></div></footer>
+</body>
+</html>
