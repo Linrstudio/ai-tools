@@ -1,11 +1,11 @@
 // Image token math for the three vendors, from their own documentation.
 // - OpenAI (developers.openai.com, Images & vision guide): 32x32 patches,
 //   multiplier 1.2 for the GPT-6 family, token count = ceil(patches x 1.2).
-//   gpt-6-astra sizing: low fits within 512x512; high allows up to 2,500
+//   Astra sizing: low fits within 512x512; high allows up to 2,500
 //   patches and a 65,535px max dimension; auto = original (preserve dims
 //   except >65,535px scaled down; >30,000 patches = rejected, not resized).
-//   The site's GPT-6.1 Sol / Terra and GPT-6 Luna rows use the same
-//   gpt-6-astra family rule, since OpenAI documents the rule for astra.
+//   The site's GPT-6.2 Sol / GPT-6.1 Terra and GPT-6 Luna rows use the
+//   same Astra family rule, since OpenAI documents the rule for Astra.
 // - Claude (platform.claude.com, Vision): 28x28 patches, 1 token each.
 //   High-resolution tier (Claude 4.7 and later, including 5.5): 2,576px max
 //   long edge, 4,784 visual-token cap; oversized images are downscaled

@@ -17,10 +17,10 @@
 
 <p class="kicker">Reference</p>
 <h1>Model context windows &amp; prices</h1>
-<p class="lede">The two numbers that decide whether a model fits your job: how much it can read at once, and what it charges for reading and writing. Prices are indicative Standard-tier list prices per 1M tokens, checked 2026-11-04 — providers reprice often, so verify before budgeting a product on them.</p>
+<p class="lede">The two numbers that decide whether a model fits your job: how much it can read at once, and what it charges for reading and writing. Prices are indicative Standard-tier list prices per 1M tokens, checked 2026-12-14 — providers reprice often, so verify before budgeting a product on them.</p>
 <div style="overflow-x:auto"><table><tr><th>Model</th><th>Context window (tokens)</th><th>Max output (tokens)</th><th>Input / 1M</th><th>Output / 1M</th></tr>
-<tr><td>GPT-6 Astra</td><td>1,050,000</td><td>128,000</td><td>$10</td><td>$50</td></tr>
-<tr><td>GPT-6.1 Sol</td><td>1,050,000</td><td>128,000</td><td>$2</td><td>$10</td></tr>
+<tr><td>GPT-6.3 Astra</td><td>1,050,000</td><td>128,000</td><td>$8</td><td>$40</td></tr>
+<tr><td>GPT-6.2 Sol</td><td>1,050,000</td><td>128,000</td><td>$2</td><td>$10</td></tr>
 <tr><td>GPT-6.1 Terra</td><td>1,050,000</td><td>128,000</td><td>$1</td><td>$5</td></tr>
 <tr><td>GPT-6 Luna</td><td>1,050,000</td><td>128,000</td><td>$0.10</td><td>$0.50</td></tr>
 <tr><td>Claude Opus 5.5</td><td>1,000,000</td><td>128,000</td><td>$4</td><td>$20</td></tr>
@@ -29,7 +29,7 @@
 <tr><td>Gemini 3.8 Flash</td><td>1,048,576</td><td>65,536 (default)</td><td>$0.75</td><td>$3.75</td></tr></table></div>
 <p class="note">Max output is the per-reply ceiling, separate from the context window: 128,000 tokens on GPT and Claude, 65,536 by default on Gemini. These are the same numbers the <a href="/doc-fit-checker/">Document Fit Checker</a> uses for its reply-cap check — a reply above the cap fails even when the window has room.</p>
 <p class="note">Tiered and dated rates: Claude Haiku 5.5 costs $0.10/$0.50 only for prompts up to 100,000 tokens ($0.50/$2.50 above that). Gemini 3.8 Flash costs $0.75/$3.75 through December 31, 2026, then $1.50/$7.50 from January 1, 2027.</p>
-<section class="prose"><h2>How to read this table</h2><p>A 1,050,000-token window (the GPT-6 family) holds roughly 787,500 English words — about ten novels. But “fits” is not “works well”: accuracy on the middle of a very long context is worse than on a short one, so the practical window for careful work is smaller than the advertised one. Cost is the other half: output tokens run 5× input prices on every current model here, so a model that writes long replies can cost more than a “cheaper” model with a shorter window. And the spread is enormous: GPT-6 Luna charges $0.10 per million input tokens, GPT-6 Astra $10 — a 100× gap for the same token count.</p>
+<section class="prose"><h2>How to read this table</h2><p>A 1,050,000-token window (the GPT-6 family) holds roughly 787,500 English words — about ten novels. But “fits” is not “works well”: accuracy on the middle of a very long context is worse than on a short one, so the practical window for careful work is smaller than the advertised one. Cost is the other half: output tokens run 5× input prices on every current model here, so a model that writes long replies can cost more than a “cheaper” model with a shorter window. And the spread is enormous: GPT-6 Luna charges $0.10 per million input tokens, GPT-6.3 Astra $8 — an 80× gap for the same token count.</p>
 <p class="note">Try your own text in the <a href="/token-counter/">token counter</a> to see how much of each window it uses.</p></section>
 </main>
 <footer class="site"><div class="wrap">AI Tools — free utilities for working with AI. <a href="/">Home</a> · <a href="/token-counter/">Token Counter</a> · <a href="/context-windows/">Context Windows</a> · <a href="/guides/">Guides</a></div></footer>

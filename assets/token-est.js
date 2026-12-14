@@ -7,12 +7,12 @@
    Treat results as estimates within ~±20% of a real BPE tokenizer. */
 "use strict";
 const MODELS = {
-  version: "2026.2",
-  checked: "2026-11-04",
+  version: "2026.3",
+  checked: "2026-12-14",
   note: "Indicative Standard-tier list prices per 1M tokens — verify on the provider pricing page; models reprice often. Claude Haiku 5.5's rate is for prompts up to 100,000 tokens ($0.50/$2.50 above). Gemini 3.8 Flash's rate holds through Dec 31, 2026 ($1.50/$7.50 from Jan 1, 2027).",
   list: [
-    { id: "gpt-6-astra",   name: "GPT-6 Astra",       context: 1050000, input: 10.00, output: 50.00 },
-    { id: "gpt-6.1-sol",   name: "GPT-6.1 Sol",       context: 1050000, input: 2.00,  output: 10.00 },
+    { id: "gpt-6.3-astra", name: "GPT-6.3 Astra",     context: 1050000, input: 8.00,  output: 40.00 },
+    { id: "gpt-6.2-sol",   name: "GPT-6.2 Sol",       context: 1050000, input: 2.00,  output: 10.00 },
     { id: "gpt-6.1-terra", name: "GPT-6.1 Terra",     context: 1050000, input: 1.00,  output: 5.00 },
     { id: "gpt-6-luna",    name: "GPT-6 Luna",        context: 1050000, input: 0.10,  output: 0.50 },
     { id: "claude-opus-5.5",   name: "Claude Opus 5.5",   context: 1000000, input: 4.00, output: 20.00 },

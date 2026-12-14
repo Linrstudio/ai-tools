@@ -11,7 +11,7 @@
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"How accurate is this token estimate?","acceptedAnswer":{"@type":"Answer","text":"It is a heuristic estimator, not a real BPE tokenizer: about 1.33 tokens per English word, 0.6 tokens per CJK character, 0.25 per other character. Expect roughly ±20% versus the provider's own tokenizer. For exact billing, use the provider's tokenizer; for budgeting and prompt design, this is close enough."}},
 {"@type":"Question","name":"How many tokens is 1000 words?","acceptedAnswer":{"@type":"Answer","text":"About 1,330 tokens for plain English prose. The same 1000 Chinese characters are about 600 tokens. Code is denser than prose: 1000 words of code can be 1,500–2,000 tokens."}},
-{"@type":"Question","name":"What does an API call cost?","acceptedAnswer":{"@type":"Answer","text":"Input tokens times the model's input price plus output tokens times its output price, per million tokens. A 10,000-token prompt with a 2,000-token reply on GPT-6.1 Sol costs roughly $0.04 at list prices — the calculator above does this math for the model you pick."}}]}
+{"@type":"Question","name":"What does an API call cost?","acceptedAnswer":{"@type":"Answer","text":"Input tokens times the model's input price plus output tokens times its output price, per million tokens. A 10,000-token prompt with a 2,000-token reply on GPT-6.2 Sol costs roughly $0.04 at list prices — the calculator above does this math for the model you pick."}}]}
 </script>
 </head>
 <body>
@@ -53,7 +53,7 @@
         <div class="stat"><div class="k">Output cost</div><div class="v" id="st-out">–</div></div>
       </div>
       <table class="lines"><tbody id="tok-lines"></tbody></table>
-      <p class="note">Estimate method: 1.33 tokens per English word, 0.6 per CJK character, 0.25 per other character. Real tokenizers (BPE) vary by model and language; treat this as a budgeting estimate, not a billing figure. Prices are indicative list prices per 1M tokens, checked 2026-11-04 — providers reprice often, so verify before budgeting a product on them.</p>
+      <p class="note">Estimate method: 1.33 tokens per English word, 0.6 per CJK character, 0.25 per other character. Real tokenizers (BPE) vary by model and language; treat this as a budgeting estimate, not a billing figure. Prices are indicative list prices per 1M tokens, checked 2026-12-14 — providers reprice often, so verify before budgeting a product on them.</p>
       <p class="note" id="batch-note" style="display:none">Batch prices are 50% of the standard rates above (OpenAI Batch API, Anthropic Message Batches API, Google Gemini Batch API — checked 2026-11-04). Batch is asynchronous bulk processing, not real time: jobs return within about 24 hours (Gemini target 24 hours), so use standard pricing when you need an immediate reply. Gemini Batch rates follow the same date change as standard rates ($0.375/$1.875 through Dec 31, 2026, then $0.75/$3.75).</p>
     </div>
   </div>
@@ -62,13 +62,13 @@
     <h2>How the estimate works</h2>
     <p>Models don't read words or characters — they read tokens, chunks of text learned from training data. English averages about 0.75 words per token; Chinese is denser per character (about 0.6 tokens per character in our model); code and punctuation fall in between. That is why “1000 words” is not a fixed token number: the same word count in Chinese, English, or code tokenizes differently, and the table above shows the breakdown so you can see which part of your text is expensive.</p>
     <h2>Why cost follows tokens, not words</h2>
-    <p>Every API bill is tokens × price, split into input and output — and output tokens cost 5× input tokens on the current models. A prompt that is 10,000 tokens in and 2,000 out on GPT-6.1 Sol costs about $0.04 at list prices; the same call on Claude Sonnet 5.5 costs about $0.04. When a prompt feels “expensive”, it is almost always the output length or the model choice, not the input length — the calculator makes both visible before you send anything.</p>
+    <p>Every API bill is tokens × price, split into input and output — and output tokens cost 5× input tokens on the current models. A prompt that is 10,000 tokens in and 2,000 out on GPT-6.2 Sol costs about $0.04 at list prices; the same call on Claude Sonnet 5.5 costs about $0.04. When a prompt feels “expensive”, it is almost always the output length or the model choice, not the input length — the calculator makes both visible before you send anything.</p>
     <p class="note">Next: the <a href="/context-windows/">context window table for every major model</a>, or <a href="/guides/reduce-token-usage/">8 ways to cut token usage</a> without hurting quality.</p>
   </section>
 </main>
 <footer class="site"><div class="wrap">AI Tools — free utilities for working with AI. <a href="/">Home</a> · <a href="/token-counter/">Token Counter</a> · <a href="/context-windows/">Context Windows</a> · <a href="/guides/">Guides</a></div></footer>
 
-<script src="/assets/token-est.js?v=3"></script>
+<script src="/assets/token-est.js?v=4"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 $("model").innerHTML = MODELS.list.map(m => `<option value="${m.id}">${m.name} — ${m.context.toLocaleString()} ctx</option>`).join("");
