@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Model Context Windows & Prices (2026) | AI Tools</title>
-<meta name="description" content="Context window size and list price per million tokens for GPT-6, Claude 5.5 and Gemini 3.8 Flash, in one table.">
+<meta name="description" content="Context window size and list price per million tokens for GPT-6, Claude and Gemini 3.8 Flash, in one table.">
 <link rel="canonical" href="https://ai-tools.qingyinhui.com/context-windows/">
 <link rel="stylesheet" href="/assets/site.css?v=2">
 </head>
@@ -17,14 +17,14 @@
 
 <p class="kicker">Reference</p>
 <h1>Model context windows &amp; prices</h1>
-<p class="lede">The two numbers that decide whether a model fits your job: how much it can read at once, and what it charges for reading and writing. Prices are indicative Standard-tier list prices per 1M tokens, checked 2026-12-14 — providers reprice often, so verify before budgeting a product on them.</p>
+<p class="lede">The two numbers that decide whether a model fits your job: how much it can read at once, and what it charges for reading and writing. Prices are indicative Standard-tier list prices per 1M tokens, checked 2026-12-28 — providers reprice often, so verify before budgeting a product on them.</p>
 <div style="overflow-x:auto"><table><tr><th>Model</th><th>Context window (tokens)</th><th>Max output (tokens)</th><th>Input / 1M</th><th>Output / 1M</th></tr>
 <tr><td>GPT-6.3 Astra</td><td>1,050,000</td><td>128,000</td><td>$8</td><td>$40</td></tr>
 <tr><td>GPT-6.2 Sol</td><td>1,050,000</td><td>128,000</td><td>$2</td><td>$10</td></tr>
 <tr><td>GPT-6.1 Terra</td><td>1,050,000</td><td>128,000</td><td>$1</td><td>$5</td></tr>
 <tr><td>GPT-6 Luna</td><td>1,050,000</td><td>128,000</td><td>$0.10</td><td>$0.50</td></tr>
-<tr><td>Claude Opus 5.5</td><td>1,000,000</td><td>128,000</td><td>$4</td><td>$20</td></tr>
-<tr><td>Claude Sonnet 5.5</td><td>1,000,000</td><td>128,000</td><td>$2</td><td>$10</td></tr>
+<tr><td>Claude Opus 5.6</td><td>1,000,000</td><td>128,000</td><td>$4</td><td>$20</td></tr>
+<tr><td>Claude Sonnet 5.6</td><td>1,000,000</td><td>128,000</td><td>$2</td><td>$10</td></tr>
 <tr><td>Claude Haiku 5.5</td><td>1,000,000</td><td>128,000</td><td>$0.10</td><td>$0.50</td></tr>
 <tr><td>Gemini 3.8 Flash</td><td>1,048,576</td><td>65,536 (default)</td><td>$0.75</td><td>$3.75</td></tr></table></div>
 <p class="note">Max output is the per-reply ceiling, separate from the context window: 128,000 tokens on GPT and Claude, 65,536 by default on Gemini. These are the same numbers the <a href="/doc-fit-checker/">Document Fit Checker</a> uses for its reply-cap check — a reply above the cap fails even when the window has room.</p>

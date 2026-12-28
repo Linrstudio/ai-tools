@@ -80,7 +80,7 @@
     <p>Text tokens are (roughly) shared across vendors. Image tokens are not: each vendor runs the image through its own encoder first, and the encoder — not the price list — decides the count. A phone photo is 14,364 tokens on GPT at auto detail, 4,740 on Claude, and 1,120 on Gemini at high resolution. At the same $2 per million input tokens that would be $28.73, $9.48 and $2.24 per thousand images. The lever is the formula, not the rate.</p>
     <h2>How each vendor counts</h2>
     <p><strong>OpenAI (GPT-6 family).</strong> The image is covered in 32×32-pixel patches and each patch costs 1.2 tokens, rounded up. At <code>low</code> the image is first shrunk to fit 512×512. At <code>high</code> it is shrunk to fit a 2,500-patch budget (and a 65,535-pixel max dimension). At <code>auto</code> — the default — it keeps its size, except images over 65,535 pixels on a side are scaled down; if the result still needs more than 30,000 patches, the API rejects the request instead of resizing it.</p>
-    <p><strong>Claude (5.5 family).</strong> The image is cut into 28×28-pixel patches, one token each. High-resolution models accept a 2,576-pixel long edge and up to 4,784 tokens; anything larger is downscaled, preserving aspect ratio, until it fits both limits. A 1920×1080 screenshot needs no resizing: 2,691 tokens. A 4K frame is downscaled to 2576×1449 and stops at exactly 4,784.</p>
+    <p><strong>Claude (current family).</strong> The image is cut into 28×28-pixel patches, one token each. High-resolution models accept a 2,576-pixel long edge and up to 4,784 tokens; anything larger is downscaled, preserving aspect ratio, until it fits both limits. A 1920×1080 screenshot needs no resizing: 2,691 tokens. A 4K frame is downscaled to 2576×1449 and stops at exactly 4,784.</p>
     <p><strong>Gemini (3 family).</strong> No patch math at all: each image costs a flat budget set by <code>media_resolution</code> — 280 at low, 560 at medium, 1,120 at high, 2,240 at ultra_high. PDF pages use the same budgets per page. That makes Gemini the only vendor where resizing the image saves nothing; the knob is the resolution setting, not the dimensions.</p>
     <h2>Cutting the bill</h2>
     <p>On OpenAI and Claude, shrink before you send: a phone photo resized to 1024×768 drops from 14,364 to about 922 tokens on GPT at auto detail, because the patch count falls with the area. On Gemini, don't bother resizing — drop from high to medium resolution instead and halve the count. And if an image is sent on every turn of a long chat, it is re-billed on every turn: that per-image number is multiplied by the number of turns, not paid once.</p>
@@ -88,7 +88,7 @@
   </section>
 </main>
 <footer class="site"><div class="wrap">AI Tools — free utilities for working with AI. <a href="/">Home</a> · <a href="/token-counter/">Token Counter</a> · <a href="/context-windows/">Context Windows</a> · <a href="/guides/">Guides</a></div></footer>
-<script src="/assets/token-est.js?v=4"></script>
+<script src="/assets/token-est.js?v=5"></script>
 <script src="/assets/image-token.js?v=2"></script>
 <script>
 var $ = function (id) { return document.getElementById(id); };

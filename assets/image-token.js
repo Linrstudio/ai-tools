@@ -7,7 +7,7 @@
 //   The site's GPT-6.2 Sol / GPT-6.1 Terra and GPT-6 Luna rows use the
 //   same Astra family rule, since OpenAI documents the rule for Astra.
 // - Claude (platform.claude.com, Vision): 28x28 patches, 1 token each.
-//   High-resolution tier (Claude 4.7 and later, including 5.5): 2,576px max
+//   High-resolution tier (Claude 4.7 and later): 2,576px max
 //   long edge, 4,784 visual-token cap; oversized images are downscaled
 //   preserving aspect ratio to fit both limits.
 // - Gemini 3 (Google image-understanding docs): flat token budgets per
